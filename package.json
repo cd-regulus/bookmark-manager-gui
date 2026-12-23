@@ -1,0 +1,10 @@
+{
+  "name": "bookmark-manager-gui",
+  "private": true,
+  "scripts": {
+    "test": "node test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Luma · Marcadores</title>
+    <link rel="icon" href="icon32.png" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="icon48.png" width="34" alt="" />Luma</div>
+      <label class="search"
+        ><i data-icon="search"></i
+        ><input
+          id="query"
+          type="search"
+          placeholder="Buscar marcadores y carpetas"
+          aria-label="Buscar en toda la biblioteca"
+        /><kbd>/</kbd></label
+      >
+      <button id="add" class="primary">
+        <i data-icon="plus"></i>Añadir<i data-icon="chevron-down"></i>
+      </button>
+      <button
+        id="expand"
+        title="Abrir en una pestaña"
+        aria-label="Abrir en una pestaña"
+      >
+        <i data-icon="expand"></i>
+      </button>
+    </header>
+    <aside>
+      <nav id="views" aria-label="Biblioteca"></nav>
+      <div class="section">
+        Carpetas<button
+          id="newFolder"
+          title="Crear carpeta"
+          aria-label="Crear carpeta"
+        >
+          <i data-icon="folder-plus"></i>
+        </button>
+      </div>
+      <nav id="tree" aria-label="Carpetas"></nav>
+      <button id="help"><i data-icon="circle-help"></i>Ayuda rápida</button>
+    </aside>
+    <main>
+      <div class="heading">
+        <button id="up" aria-label="Subir un nivel" title="Subir un nivel">
+          <i data-icon="arrow-left"></i>
+        </button>
+        <h1 id="title"></h1>
+        <span id="count"></span
+        ><button
+          hidden
+          id="folderMenu"
+          aria-label="Opciones de carpeta"
+          title="Opciones de carpeta"
+        >
+          <i data-icon="ellipsis"></i>
+        </button>
+        <div class="spacer"></div>
+        <button id="select" title="Seleccionar varios">
+          <i data-icon="check-square"></i>Seleccionar
+        </button>
+        <button id="sort" aria-label="Ordenar" title="Ordenar">
+          <i data-icon="arrow-up-down"></i>
+        </button>
+        <div class="toggle">
+          <button id="grid" title="Cuadrícula" aria-label="Cuadrícula">
+            <i data-icon="layout-grid"></i></button
+          ><button id="list" title="Lista" aria-label="Lista">
+            <i data-icon="list"></i>
+          </button>
+        </div>
+      </div>
+      <div id="bulk" hidden></div>
+      <div id="items"></div>
+    </main>
+    <div id="menu" popover></div>
+    <dialog id="modal" aria-labelledby="caption">
+      <form id="form">
+        <h2 id="caption"></h2>
+        <div id="fields"></div>
+        <p role="alert" id="error"></p>
+        <footer>
+          <button type="button" id="cancel">Cancelar</button
+          ><button id="submit" class="primary">Guardar</button>
+        </footer>
+      </form>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>
