@@ -19,22 +19,75 @@ const path = require('node:path'),
     headless: true,
     args: [
       '--headless=new',
+      '--enable-unsafe-extension-debugging',
       '--disable-extensions-except=' + dir,
       '--load-extension=' + dir,
     ],
   })
   try {
-    const p = await ctx.newPage()
+    const source = await ctx.newPage()
+    await source.route('https://example.org/', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: '<title>Origen</title>',
+      }),
+    )
+    await source.goto('https://example.org/')
+    const browserSession = await ctx.browser().newBrowserCDPSession()
+    const { targetInfos } = await browserSession.send('Target.getTargets', {
+      filter: [{ type: 'tab' }],
+    })
+    const { targetId } = targetInfos.find((t) => t.url === source.url())
+    const trigger = () =>
+      browserSession.send('Extensions.triggerAction', { id, targetId })
+
+    // A fresh profile registers the extension asynchronously on first launch.
+    const worker =
+      ctx
+        .serviceWorkers()
+        .find((w) => w.url().startsWith('chrome-extension://' + id + '/')) ||
+      (await ctx.waitForEvent('serviceworker', { timeout: 5000 }))
+    await worker.evaluate(() =>
+      self.registration.active
+        ? true
+        : new Promise((resolve) =>
+            self.addEventListener('activate', () => resolve(true), {
+              once: true,
+            }),
+          ),
+    )
+    assert.equal(
+      await worker.evaluate(() => chrome.action.onClicked.hasListeners()),
+      true,
+    )
+    const [p] = await Promise.all([
+      ctx.waitForEvent('page', { timeout: 5000 }),
+      trigger(),
+    ])
+    await p.waitForURL('chrome-extension://' + id + '/index.html#*', {
+      timeout: 5000,
+    })
+    assert.equal(await p.evaluate(() => document.visibilityState), 'visible')
     p.setDefaultTimeout(3500)
     const errors = []
     p.on('pageerror', (err) => errors.push(err.message))
-    await p.setViewportSize({ width: 780, height: 584 })
-    await p.goto('chrome-extension://' + id + '/index.html')
+    await p.setViewportSize({ width: 1040, height: 650 })
     const click = (s) => p.locator(s).first().click()
     const btn = (name) =>
       p.getByRole('button', { name, exact: true }).first().click()
     const wait = async (s) => p.locator(s).first().waitFor()
     await wait('#views button')
+    await click('#add')
+    await btn('Añadir marcador')
+    assert.equal(
+      await p.locator('#fields input').first().inputValue(),
+      'Origen',
+    )
+    assert.equal(
+      await p.locator('#fields input').last().inputValue(),
+      source.url(),
+    )
+    await btn('Cancelar')
     await p.evaluate(async () => {
       const api = chrome.bookmarks
       const [root] = await api.getTree()
@@ -157,11 +210,6 @@ const path = require('node:path'),
     assert.equal(await p.locator('.row').count(), 240)
     await p.locator('#query').fill('test 999')
     assert.equal(await p.locator('.row').count(), 1)
-    const widePromise = ctx.waitForEvent('page')
-    await click('#expand')
-    const wide = await widePromise
-    await wide.locator('.row').first().waitFor()
-    assert.equal(await wide.locator('.row').count(), 120)
     assert.deepEqual(errors, [])
     console.log('OK')
   } finally {

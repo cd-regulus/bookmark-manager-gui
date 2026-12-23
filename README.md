@@ -1,6 +1,6 @@
 # Luma · Gestor de marcadores para Chromium
 
-Gestiona tus marcadores desde el icono de la extensión. La flecha de expansión abre una pestaña completa para organizar bibliotecas grandes.
+Gestiona tus marcadores desde el icono de la extensión. Al pulsar el icono se abre una pestaña completa para organizar bibliotecas grandes. También puedes abrir el gestor desde las opciones de la extensión.
 
 ![Ventana de Luma con datos de ejemplo](preview.png)
 
@@ -17,13 +17,13 @@ No hace falta compilar ni instalar Node.js para usarla. Si actualizas los archiv
 
 ## Primeros pasos
 
-- **Añadir** guarda la página actual desde la ventana del icono. Puedes cambiar el nombre, la dirección y el destino. En la pestaña amplia se introduce la dirección manualmente.
+- **Añadir** permite guardar la página desde la que abriste Luma. Puedes cambiar el nombre, la dirección y el destino. Si abriste Luma desde las opciones, introduce la dirección manualmente.
 - **Carpetas** permite navegar por niveles. La flecha despliega las subcarpetas. Entra en una carpeta y pulsa los tres puntos junto a su nombre para renombrarla, moverla o eliminarla. El navegador protege las carpetas principales.
 - **Buscar** recorre toda la biblioteca por nombre o dirección. Pulsa `/` para empezar. Puedes escribir sin tildes.
 - **Recientes** muestra hasta 50 marcadores. **Duplicados** reúne todas las copias con URL idéntica. Si quieres conservar una copia, déjala sin marcar.
 - **Seleccionar** permite mover o borrar varios elementos. **Marcar todos** abarca todos los resultados, incluso los que aún no se muestran. Las operaciones sobre carpetas incluyen sus subcarpetas.
 - **Ordenar** cambia la presentación en Luma. Puedes alternar entre tarjetas y lista. Luma recuerda esa preferencia.
-- **Deshacer** está disponible durante 15 segundos tras eliminar, mientras la ventana siga abierta y el aviso siga visible. Recrea nombres, direcciones y carpetas con nuevos identificadores y fechas. Antes de una limpieza grande conviene exportar una copia desde el administrador de marcadores del navegador.
+- **Deshacer** está disponible durante 15 segundos tras eliminar, mientras la pestaña siga abierta y el aviso siga visible. Recrea nombres, direcciones y carpetas con nuevos identificadores y fechas. Antes de una limpieza grande conviene exportar una copia desde el administrador de marcadores del navegador.
 
 ## Datos y permisos
 

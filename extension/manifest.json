@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Luma · Gestor de marcadores",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Busca, organiza y edita tus marcadores y carpetas desde el icono de la extensión.",
   "permissions": [
     "bookmarks",
@@ -9,7 +9,6 @@
     "favicon"
   ],
   "action": {
-    "default_popup": "index.html",
     "default_title": "Abrir Luma"
   },
   "icons": {
@@ -17,5 +16,9 @@
     "32": "icon32.png",
     "48": "icon48.png",
     "128": "icon128.png"
-  }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "index.html"
 }

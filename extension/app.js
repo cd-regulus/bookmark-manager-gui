@@ -1,10 +1,11 @@
 'use strict'
 const $ = (id) => document.getElementById(id)
 const api = chrome.bookmarks
-const wide = location.hash === '#wide'
-document.body.classList.toggle('wide', wide)
-$('expand').hidden = wide
-$('expand').onclick = () => chrome.tabs.create({ url: location.href + '#wide' })
+// activeTab grants access only to the tab that launched the manager.
+const sourceId = location.hash.slice(1)
+const sourceTab = /^\d+$/.test(sourceId)
+  ? chrome.tabs.get(Number(sourceId)).catch(() => null)
+  : null
 const labels = { all: 'Todos', recent: 'Recientes', duplicates: 'Duplicados' }
 const sorts = {
   original: 'Orden original',
@@ -508,8 +509,8 @@ async function edit(n, isFolder, parentId = view) {
   if (n) {
     title.value = n.title
     url.value = n.url || ''
-  } else if (!isFolder && !wide) {
-    const [tab] = await chrome.tabs.query({ currentWindow: true, active: true })
+  } else if (!isFolder && sourceTab) {
+    const tab = await sourceTab
     if (/^https?:/.test(tab?.url)) {
       title.value = tab.title || tab.url
       url.value = tab.url
@@ -696,7 +697,7 @@ $('help').onclick = () =>
     'Ayuda rápida',
     [
       'Pulsa / para buscar en todas las carpetas. Haz clic en un título para abrirlo o en los tres puntos para ver sus opciones.',
-      'En el panel lateral, despliega las carpetas con la flecha. Usa Añadir para guardar la página actual desde el icono de Luma.',
+      'En el panel lateral, despliega las carpetas con la flecha. Usa Añadir para guardar la página desde la que abriste Luma.',
       'Recientes muestra los últimos 50 marcadores. Duplicados incluye todas las copias de cada dirección repetida. Conserva una al limpiar.',
       'Seleccionar permite mover o borrar en grupo. Marcar todos incluye los resultados aún sin mostrar. Tras borrar, puedes deshacer durante 15 segundos mientras Luma siga abierta.',
     ],
