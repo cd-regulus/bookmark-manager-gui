@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Luma · Gestor de marcadores",
   "version": "1.0.0",
-  "description": "Busca, organiza y edita tus marcadores y carpetas en Brave.",
+  "description": "Busca, organiza y edita tus marcadores y carpetas desde el icono de la extensión.",
   "permissions": [
     "bookmarks",
     "activeTab",

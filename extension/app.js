@@ -7,7 +7,7 @@ $('expand').hidden = wide
 $('expand').onclick = () => chrome.tabs.create({ url: location.href + '#wide' })
 const labels = { all: 'Todos', recent: 'Recientes', duplicates: 'Duplicados' }
 const sorts = {
-  original: 'Orden de Brave',
+  original: 'Orden original',
   latest: 'Más recientes',
   name: 'Nombre (A–Z)',
   site: 'Sitio web',
@@ -210,7 +210,7 @@ function domain(n) {
     return n.url
   }
 }
-// Brave can return a generic globe even when a site has no cached icon.
+// Chromium can return a generic globe even when a site has no cached icon.
 const fallback = new Image()
 const canvas = document.createElement('canvas')
 canvas.width = canvas.height = 32
@@ -251,11 +251,11 @@ function tile(n) {
   return el
 }
 function openLink(n) {
-  if (!/^(https?|ftp|file|brave|chrome):/i.test(n.url))
+  if (!/^(https?|ftp|file|brave|edge|vivaldi|opera|chrome):/i.test(n.url))
     return notice('Usa el menú para copiar esta dirección especial.')
   chrome.tabs
     .create({ url: n.url })
-    .catch(() => notice('Brave no pudo abrir el enlace.'))
+    .catch(() => notice('El navegador no pudo abrir el enlace.'))
 }
 function rowFor(n) {
   const isFolder = folder(n),
@@ -536,9 +536,17 @@ async function edit(n, isFolder, parentId = view) {
         try {
           const parsed = new URL(raw)
           if (
-            !['https:', 'http:', 'brave:', 'chrome:', 'file:', 'ftp:'].includes(
-              parsed.protocol,
-            )
+            ![
+              'https:',
+              'http:',
+              'brave:',
+              'edge:',
+              'vivaldi:',
+              'opera:',
+              'chrome:',
+              'file:',
+              'ftp:',
+            ].includes(parsed.protocol)
           )
             throw Error()
           data.url = parsed.href
@@ -614,7 +622,7 @@ function remove(items) {
     '¿Eliminar ' + summary + '?',
     [
       element('strong', '', preview),
-      'Se eliminarán de Brave' +
+      'Se eliminarán del navegador' +
         (dirs ? ', incluido todo el contenido de las carpetas' : '') +
         '.',
     ],

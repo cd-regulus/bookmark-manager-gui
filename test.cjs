@@ -12,13 +12,13 @@ const path = require('node:path'),
     .slice(0, 32)
     .replace(/./g, (x) => String.fromCharCode(97 + parseInt(x, 16)))
   const ctx = await chromium.launchPersistentContext('', {
-    executablePath:
-      process.env.BRAVE_PATH ||
-      'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe',
+    executablePath: require('node:fs').realpathSync.native(
+      process.env.CHROMIUM_PATH || chromium.executablePath(),
+    ),
+    locale: 'en-US',
     headless: true,
     args: [
       '--headless=new',
-      '--disable-brave-update',
       '--disable-extensions-except=' + dir,
       '--load-extension=' + dir,
     ],
