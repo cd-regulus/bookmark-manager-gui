@@ -77,6 +77,16 @@ const path = require('node:path'),
       p.getByRole('button', { name, exact: true }).first().click()
     const wait = async (s) => p.locator(s).first().waitFor()
     await wait('#views button')
+    assert.equal(await p.locator('#language').inputValue(), 'en')
+    const scheme = () =>
+      p.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
+    await p.emulateMedia({ colorScheme: 'dark' })
+    await p.waitForSelector('html.dark')
+    assert.equal(await scheme(), 'dark')
+    await p.selectOption('#theme', 'light')
+    assert.equal(await scheme(), 'light')
+    await p.selectOption('#language', 'es')
+    await wait('text=Todos')
     await click('#add')
     await btn('Añadir marcador')
     assert.equal(
@@ -113,6 +123,34 @@ const path = require('node:path'),
     if (process.env.PREVIEW) await p.screenshot({ path: 'preview.png' })
     assert.equal(await p.locator('#count').textContent(), '11')
 
+    await p.emulateMedia({ colorScheme: 'light' })
+    await p.selectOption('#theme', 'dark')
+    await p.selectOption('#language', 'en')
+    await p.reload()
+    await wait('#views button')
+    assert.equal(await scheme(), 'dark')
+    assert.equal(await p.locator('html').getAttribute('lang'), 'en')
+    assert.equal(await p.locator('#title').innerText(), 'All')
+    assert.equal(await p.locator('#select').innerText(), 'Select')
+    if (process.env.PREVIEW) await p.screenshot({ path: 'preview-dark.png' })
+    await btn('Options for Figma')
+    await btn('Delete')
+    assert.equal(
+      await p.locator('#caption').textContent(),
+      'Delete 1 bookmark?',
+    )
+    await btn('Cancel')
+    await btn('Add')
+    await btn('Create folder')
+    await click('#submit')
+    assert.equal(
+      await p.locator('#fields input').evaluate((el) => el.validationMessage),
+      'Enter a name.',
+    )
+    assert.equal(await p.locator('#submit').textContent(), 'Create')
+    await btn('Cancel')
+    await p.selectOption('#language', 'es')
+    await wait('text=Todos')
     await click('#views button:last-child')
     assert.equal(await p.locator('.row').count(), 2)
     await click('#newFolder')

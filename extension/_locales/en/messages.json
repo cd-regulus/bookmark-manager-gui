@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Luma · Bookmark manager"
+  },
+  "description": {
+    "message": "Find, organize and edit bookmarks and folders from the extension icon."
+  },
+  "openLuma": {
+    "message": "Open Luma"
+  }
+}

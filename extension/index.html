@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Luma · Marcadores</title>
+    <title data-text="pageTitle">Luma</title>
     <link rel="icon" href="icon32.png" />
+    <script src="translations.js"></script>
     <link rel="stylesheet" href="style.css" />
     <script src="app.js" defer></script>
   </head>
@@ -13,34 +14,47 @@
       <div class="brand"><img src="icon48.png" width="34" alt="" />Luma</div>
       <label class="search"
         ><i data-icon="search"></i
-        ><input
-          id="query"
-          type="search"
-          placeholder="Buscar marcadores y carpetas"
-          aria-label="Buscar en toda la biblioteca"
-        /><kbd>/</kbd></label
+        ><input id="query" type="search" data-label="searchAll" /><kbd
+          >/</kbd
+        ></label
       >
       <button id="add" class="primary">
-        <i data-icon="plus"></i>Añadir<i data-icon="chevron-down"></i>
+        <i data-icon="plus"></i><span data-text="add"></span
+        ><i data-icon="chevron-down"></i>
       </button>
     </header>
     <aside>
-      <nav id="views" aria-label="Biblioteca"></nav>
+      <nav id="views" data-label="library"></nav>
       <div class="section">
-        Carpetas<button
-          id="newFolder"
-          title="Crear carpeta"
-          aria-label="Crear carpeta"
-        >
+        <span data-text="folders"></span
+        ><button id="newFolder" title="Crear carpeta" data-label="createFolder">
           <i data-icon="folder-plus"></i>
         </button>
       </div>
-      <nav id="tree" aria-label="Carpetas"></nav>
-      <button id="help"><i data-icon="circle-help"></i>Ayuda rápida</button>
+      <nav id="tree" data-label="folders"></nav>
+      <div class="preferences">
+        <label
+          ><span data-text="theme"></span
+          ><select id="theme">
+            <option value="system" data-text="system"></option>
+            <option value="light" data-text="light"></option>
+            <option value="dark" data-text="dark"></option></select
+        ></label>
+        <label
+          ><span data-text="language"></span
+          ><select id="language">
+            <option value="es" lang="es">Español</option>
+            <option value="en" lang="en">English</option>
+          </select></label
+        >
+      </div>
+      <button id="help">
+        <i data-icon="circle-help"></i><span data-text="help"></span>
+      </button>
     </aside>
     <main>
       <div class="heading">
-        <button id="up" aria-label="Subir un nivel" title="Subir un nivel">
+        <button id="up" data-label="up" title="Subir un nivel">
           <i data-icon="arrow-left"></i>
         </button>
         <h1 id="title"></h1>
@@ -48,22 +62,22 @@
         ><button
           hidden
           id="folderMenu"
-          aria-label="Opciones de carpeta"
+          data-label="folderOptions"
           title="Opciones de carpeta"
         >
           <i data-icon="ellipsis"></i>
         </button>
         <div class="spacer"></div>
         <button id="select" title="Seleccionar varios">
-          <i data-icon="check-square"></i>Seleccionar
+          <i data-icon="check-square"></i><span data-text="select"></span>
         </button>
-        <button id="sort" aria-label="Ordenar" title="Ordenar">
+        <button id="sort" data-label="sort" title="Ordenar">
           <i data-icon="arrow-up-down"></i>
         </button>
         <div class="toggle">
-          <button id="grid" title="Cuadrícula" aria-label="Cuadrícula">
+          <button id="grid" title="Cuadrícula" data-label="grid">
             <i data-icon="layout-grid"></i></button
-          ><button id="list" title="Lista" aria-label="Lista">
+          ><button id="list" title="Lista" data-label="list">
             <i data-icon="list"></i>
           </button>
         </div>
@@ -78,7 +92,8 @@
         <div id="fields"></div>
         <p role="alert" id="error"></p>
         <footer>
-          <button type="button" id="cancel">Cancelar</button
+          <button type="button" id="cancel">
+            <span data-text="cancel"></span></button
           ><button id="submit" class="primary">Guardar</button>
         </footer>
       </form>

@@ -535,3 +535,139 @@ span.more {
   font-weight: 700;
   font-size: 20px;
 }
+:root {
+  color-scheme: light;
+  --tile-lightness: 95%;
+  --tone-lightness: 36%;
+  background: #fff;
+}
+.folder-tile {
+  background: #fff6df;
+}
+.preferences {
+  display: grid;
+  gap: 8px;
+  padding: 12px 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.preferences label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--muted);
+}
+.preferences select {
+  width: 58%;
+  padding: 6px;
+  color: var(--ink);
+  cursor: pointer;
+}
+aside {
+  overflow-y: auto;
+}
+#tree {
+  min-height: 96px;
+}
+@media (max-width: 700px) {
+  .preferences label {
+    flex-direction: column;
+    align-items: start;
+  }
+  .preferences select {
+    width: 100%;
+  }
+}
+:root.dark {
+  color-scheme: dark;
+  --ink: #f2f1fc;
+  --muted: #b7b7cc;
+  --purple: #c2afff;
+  --soft: #393058;
+  --line: #393946;
+  --panel: #22232f;
+  --hover: #313144;
+  --tile-lightness: 23%;
+  --tone-lightness: 82%;
+  background: #15161e;
+}
+.dark header,
+.dark aside {
+  background: #1b1c26;
+}
+.dark button,
+.dark nav button,
+.dark #help {
+  color: #d3d2e6;
+}
+.dark .open,
+.dark .preferences select,
+.dark dialog,
+.dark #menu {
+  color: var(--ink);
+}
+.dark .more,
+.dark .bottom {
+  color: var(--muted);
+}
+.dark .search,
+.dark .toggle {
+  background: #13141d;
+}
+.dark input,
+.dark select,
+.dark kbd,
+.dark .grid .row,
+.dark dialog,
+.dark #menu {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.dark .search input {
+  background: none;
+}
+.dark .folder-tile {
+  background: #443728;
+}
+.dark .row:hover,
+.dark button:hover,
+.dark .branch:hover,
+.dark .toggle .active {
+  background: var(--hover);
+  color: var(--purple);
+}
+.dark .open:hover {
+  background: none;
+}
+.dark .active,
+.dark .row.selected {
+  background: var(--soft);
+  color: var(--purple);
+}
+.dark .grid .row:hover,
+.dark .row.selected {
+  border-color: #9076db;
+}
+.dark .primary {
+  background: #7049da;
+  color: white;
+}
+.dark .primary:hover {
+  background: #6340ca;
+}
+.dark .danger,
+.dark #error {
+  color: #ff9eae;
+}
+.dark .primary.danger {
+  background: #b52543;
+  color: white;
+}
+.dark dialog::backdrop {
+  background: #060611aa;
+}
+.dark #toast {
+  background: #343549;
+  border: 1px solid #575970;
+}

@@ -15,6 +15,12 @@ Luma está diseñada para navegadores de escritorio basados en Chromium que admi
 
 No hace falta compilar ni instalar Node.js para usarla. Si actualizas los archivos, pulsa el botón de recarga de la extensión.
 
+## Tema e idioma
+
+En la parte inferior de la barra lateral, elige **Claro**, **Oscuro** o **Sistema**. El modo Sistema sigue los cambios de apariencia del equipo. En **Idioma** puedes elegir **Español** o **English**. Luma guarda ambas preferencias en el perfil local. Los nombres de los marcadores y las carpetas se conservan.
+
+![Luma en modo oscuro con la interfaz en inglés](preview-dark.png)
+
 ## Primeros pasos
 
 - **Añadir** permite guardar la página desde la que abriste Luma. Puedes cambiar el nombre, la dirección y el destino. Si abriste Luma desde las opciones, introduce la dirección manualmente.

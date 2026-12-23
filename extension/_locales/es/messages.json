@@ -1,0 +1,11 @@
+{
+  "extensionName": {
+    "message": "Luma · Gestor de marcadores"
+  },
+  "description": {
+    "message": "Busca, organiza y edita tus marcadores y carpetas desde el icono de la extensión."
+  },
+  "openLuma": {
+    "message": "Abrir Luma"
+  }
+}

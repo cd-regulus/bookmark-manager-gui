@@ -6,12 +6,42 @@ const sourceId = location.hash.slice(1)
 const sourceTab = /^\d+$/.test(sourceId)
   ? chrome.tabs.get(Number(sourceId)).catch(() => null)
   : null
-const labels = { all: 'Todos', recent: 'Recientes', duplicates: 'Duplicados' }
-const sorts = {
-  original: 'Orden original',
-  latest: 'Más recientes',
-  name: 'Nombre (A–Z)',
-  site: 'Sitio web',
+let labels, sorts, collator
+function localize() {
+  labels = { all: t('all'), recent: t('recent'), duplicates: t('duplicates') }
+  sorts = {
+    original: t('original'),
+    latest: t('latest'),
+    name: t('nameOrder'),
+    site: t('site'),
+  }
+  collator = new Intl.Collator(language, { numeric: true, sensitivity: 'base' })
+  document.documentElement.lang = language
+  document
+    .querySelectorAll('[data-text]')
+    .forEach((el) => (el.textContent = t(el.dataset.text)))
+  document.querySelectorAll('[data-label]').forEach((el) => {
+    const label = t(el.dataset.label)
+    el.setAttribute('aria-label', label)
+    if (el.hasAttribute('title')) el.title = label
+  })
+  $('query').placeholder = t('search')
+  $('select').title = t('selectMany')
+  $('language').value = language
+  $('theme').value = document.documentElement.dataset.theme
+}
+function itemCount(count) {
+  return count === 1 ? t('item') : count + t('items')
+}
+localize()
+$('language').onchange = () => {
+  language = localStorage.language = $('language').value
+  localize()
+  refresh()
+}
+$('theme').onchange = () => {
+  localStorage.theme = $('theme').value
+  applyTheme()
 }
 let view = 'all',
   layout = localStorage.layout || 'grid',
@@ -27,10 +57,10 @@ let nodes,
 let expanded = new Set(),
   selected = new Set()
 const folder = (n) => !('url' in n)
-const nameOf = (n) => n.title || n.url || 'Sin nombre'
+const nameOf = (n) => n.title || n.url || t('unnamed')
 const editable = (n) => n.parentId !== root.id && !n.locked
 const normalize = (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
-const collator = new Intl.Collator('es', { numeric: true, sensitivity: 'base' })
+
 function element(tag, cls = '', text = '') {
   const el = document.createElement(tag)
   el.className = cls
@@ -68,14 +98,14 @@ function notice(message, undo) {
   toast.hidden = false
   if (undo)
     toast.append(
-      button(null, 'Deshacer', async () => {
+      button(null, t('undo'), async () => {
         toast.hidden = true
         try {
           await undo()
           await refresh()
-          notice('Restaurado')
+          notice(t('restored'))
         } catch {
-          notice('No se pudo completar la restauración.')
+          notice(t('restoreError'))
         }
       }),
     )
@@ -183,7 +213,7 @@ function sidebar() {
     const children = n.children.filter(folder)
     const arrow = button(
       open ? 'chevron-down' : 'chevron-right',
-      (open ? 'Contraer ' : 'Desplegar ') + nameOf(n),
+      (open ? t('collapse') : t('expand')) + nameOf(n),
       () => {
         if (open) expanded.delete(n.id)
         else expanded.add(n.id)
@@ -229,7 +259,7 @@ fallback.src = chrome.runtime.getURL(
 function tile(n) {
   const el = element('span', 'tile')
   if (folder(n)) {
-    el.style.background = '#fff6df'
+    el.classList.add('folder-tile')
     el.append(icon('folder'))
   } else {
     const host = domain(n)
@@ -237,8 +267,8 @@ function tile(n) {
       (h, c) => (h * 31 + c.charCodeAt(0)) % 360,
       0,
     )
-    el.style.setProperty('--tile', `hsl(${hue} 75% 95%)`)
-    el.style.setProperty('--tone', `hsl(${hue} 58% 36%)`)
+    el.style.setProperty('--tile', `hsl(${hue} 75% var(--tile-lightness))`)
+    el.style.setProperty('--tone', `hsl(${hue} 58% var(--tone-lightness))`)
     el.textContent = host.charAt(0).toUpperCase()
     const img = new Image()
     img.alt = ''
@@ -253,10 +283,8 @@ function tile(n) {
 }
 function openLink(n) {
   if (!/^(https?|ftp|file|brave|edge|vivaldi|opera|chrome):/i.test(n.url))
-    return notice('Usa el menú para copiar esta dirección especial.')
-  chrome.tabs
-    .create({ url: n.url })
-    .catch(() => notice('El navegador no pudo abrir el enlace.'))
+    return notice(t('special'))
+  chrome.tabs.create({ url: n.url }).catch(() => notice(t('openError')))
 }
 function rowFor(n) {
   const isFolder = folder(n),
@@ -289,7 +317,7 @@ function rowFor(n) {
     element(
       'small',
       'cut',
-      isFolder ? n.children.length + ' elementos' : domain(n),
+      isFolder ? itemCount(n.children.length) : domain(n),
     ),
   )
   open.append(tile(n), label)
@@ -305,23 +333,23 @@ function rowFor(n) {
   if (!isFolder)
     opts.push([
       'link-2',
-      'Copiar enlace',
+      t('copy'),
       async () => {
         try {
           await navigator.clipboard.writeText(n.url)
-          notice('Enlace copiado')
+          notice(t('copied'))
         } catch {
-          notice('No se pudo copiar el enlace.')
+          notice(t('copyError'))
         }
       },
     ])
   if (isFolder && !n.locked)
-    opts.push(['folder-plus', 'Crear subcarpeta', () => edit(null, true, n.id)])
+    opts.push(['folder-plus', t('subfolder'), () => edit(null, true, n.id)])
   if (editable(n))
     opts.push(
-      ['pencil', isFolder ? 'Renombrar' : 'Editar', () => edit(n, isFolder)],
-      ['folder-input', 'Mover a…', () => move([n])],
-      ['trash-2', 'Eliminar', () => remove([n]), 'danger'],
+      ['pencil', isFolder ? t('rename') : t('edit'), () => edit(n, isFolder)],
+      ['folder-input', t('moveTo'), () => move([n])],
+      ['trash-2', t('delete'), () => remove([n]), 'danger'],
     )
   if (selecting) {
     const mark = element('span', 'more', checked ? '✓' : '○')
@@ -331,7 +359,7 @@ function rowFor(n) {
   } else if (opts.length) {
     const more = button(
       'ellipsis',
-      'Opciones de ' + nameOf(n),
+      t('options') + nameOf(n),
       () => menu(more, opts),
       'more',
       true,
@@ -344,7 +372,7 @@ function appendRows(start) {
   $('more')?.remove()
   $('items').append(...results.slice(start, limit).map(rowFor))
   if (results.length > limit) {
-    const more = button(null, 'Mostrar más', () => {
+    const more = button(null, t('more'), () => {
       limit += 120
       appendRows(limit - 120)
     })
@@ -357,14 +385,14 @@ function render() {
   sidebar()
   const q = normalize($('query').value.trim())
   const current = nodes.get(view)
-  $('title').textContent = q ? 'Resultados' : labels[view] || nameOf(current)
+  $('title').textContent = q ? t('results') : labels[view] || nameOf(current)
   $('title').title = current?.path || $('title').textContent
   $('folderMenu').hidden = !current || !!q || !editable(current)
   $('folderMenu').onclick = () =>
     menu($('folderMenu'), [
-      ['pencil', 'Renombrar', () => edit(current, true)],
-      ['folder-input', 'Mover a…', () => move([current])],
-      ['trash-2', 'Eliminar', () => remove([current]), 'danger'],
+      ['pencil', t('rename'), () => edit(current, true)],
+      ['folder-input', t('moveTo'), () => move([current])],
+      ['trash-2', t('delete'), () => remove([current]), 'danger'],
     ])
   $('up').hidden = !current || !!q
   $('up').onclick = () =>
@@ -387,13 +415,13 @@ function render() {
     results.sort((a, b) =>
       collator.compare(folder(a) ? '' : domain(a), folder(b) ? '' : domain(b)),
     )
-  $('count').textContent = results.length.toLocaleString('es')
+  $('count').textContent = results.length.toLocaleString(language)
   $('items').className = layout
   for (const key of ['grid', 'list']) {
     $(key).classList.toggle('active', layout === key)
     $(key).setAttribute('aria-pressed', layout === key)
   }
-  $('sort').title = 'Ordenar · ' + sorts[order]
+  $('sort').title = t('sortBy') + sorts[order]
   $('items').replaceChildren()
   $('select').hidden = selecting || !results.some(editable)
   bulk()
@@ -406,15 +434,15 @@ function render() {
         'h3',
         '',
         q
-          ? 'Sin coincidencias'
+          ? t('noMatch')
           : view === 'duplicates'
-            ? 'No hay enlaces duplicados'
-            : 'Aún no hay marcadores aquí',
+            ? t('noDuplicates')
+            : t('empty'),
       ),
     )
     if (!q && view !== 'duplicates')
       empty.append(
-        button('plus', 'Añadir marcador', () => edit(null, false), 'primary'),
+        button('plus', t('addBookmark'), () => edit(null, false), 'primary'),
       )
     $('items').append(empty)
   }
@@ -435,21 +463,26 @@ function bulk() {
     .filter((n) => n && editable(n) && !inside(nodes.get(n.parentId), selected))
   const all = results.filter(editable)
   const full = all.every((n) => selected.has(n.id))
-  const moveBtn = button('folder-input', 'Mover', () => move(chosen))
-  const delBtn = button('trash-2', 'Eliminar', () => remove(chosen), 'danger')
+  const moveBtn = button('folder-input', t('move'), () => move(chosen))
+  const delBtn = button('trash-2', t('delete'), () => remove(chosen), 'danger')
   moveBtn.disabled = delBtn.disabled = !chosen.length
   bar.replaceChildren(
-    button(null, full ? 'Desmarcar' : 'Marcar todos', () => {
+    button(null, full ? t('clear') : t('selectAll'), () => {
       selected = new Set(full ? [] : all.map((n) => n.id))
       render()
     }),
-    element('strong', '', selected.size + ' seleccionados'),
+    element(
+      'strong',
+      '',
+      selected.size + t(selected.size === 1 ? 'selectedOne' : 'selected'),
+    ),
     element('div', 'spacer'),
     moveBtn,
     delBtn,
-    button('x', 'Salir de selección', reset, '', true),
+    button('x', t('exit'), reset, '', true),
   )
 }
+class FormError extends Error {}
 function dialog(title, fields, submit, save, danger = false) {
   $('caption').textContent = title
   $('fields').replaceChildren(...fields)
@@ -469,7 +502,7 @@ function dialog(title, fields, submit, save, danger = false) {
       await refresh()
     } catch (err) {
       $('error').textContent =
-        err.message || 'No se pudo completar la operación.'
+        err instanceof FormError ? err.message : t('error')
       await refresh()
     } finally {
       $('submit').disabled = $('cancel').disabled = false
@@ -482,8 +515,15 @@ $('cancel').onclick = () => $('modal').close()
 $('modal').oncancel = (e) => {
   if ($('submit').disabled) e.preventDefault()
 }
-function field(label, input) {
+function field(label, input, missing = 'required') {
   const el = element('label', '', label)
+  input.oninvalid = () => {
+    if (input.validity.valueMissing)
+      input.setCustomValidity(
+        t(input.tagName === 'SELECT' ? 'chooseFolder' : missing),
+      )
+  }
+  input.oninput = () => input.setCustomValidity('')
   el.append(input)
   return el
 }
@@ -500,12 +540,12 @@ function destination(id, except = []) {
 async function edit(n, isFolder, parentId = view) {
   const title = element('input')
   title.required = true
-  title.placeholder = isFolder ? 'Ej. Viajes' : 'Nombre del sitio'
+  title.placeholder = isFolder ? t('example') : t('siteName')
   const url = element('input')
   url.required = true
-  url.placeholder = 'https://ejemplo.com'
+  url.placeholder = t('exampleURL')
   const dest = destination(parentId)
-  const fields = [field('Nombre', title)]
+  const fields = [field(t('name'), title)]
   if (n) {
     title.value = n.title
     url.value = n.url || ''
@@ -516,21 +556,21 @@ async function edit(n, isFolder, parentId = view) {
       url.value = tab.url
     }
   }
-  if (!isFolder) fields.push(field('Dirección web', url))
-  if (!n) fields.push(field('Guardar en', dest))
+  if (!isFolder) fields.push(field(t('address'), url, 'invalid'))
+  if (!n) fields.push(field(t('saveIn'), dest))
   dialog(
     isFolder
       ? n
-        ? 'Renombrar carpeta'
-        : 'Crear carpeta'
+        ? t('renameFolder')
+        : t('createFolder')
       : n
-        ? 'Editar marcador'
-        : 'Añadir marcador',
+        ? t('editBookmark')
+        : t('addBookmark'),
     fields,
-    n ? 'Guardar' : 'Crear',
+    n ? t('save') : t('create'),
     async () => {
       const data = { title: title.value.trim() }
-      if (!data.title) throw Error('Escribe un nombre.')
+      if (!data.title) throw new FormError(t('required'))
       if (!isFolder && (!n || n.url !== url.value)) {
         let raw = url.value.trim()
         if (!/^[a-z][\w+.-]*:\/\//i.test(raw)) raw = 'https://' + raw
@@ -552,9 +592,7 @@ async function edit(n, isFolder, parentId = view) {
             throw Error()
           data.url = parsed.href
         } catch {
-          throw Error(
-            'Comprueba la dirección, por ejemplo https://ejemplo.com.',
-          )
+          throw new FormError(t('invalid'))
         }
       }
       if (n) await api.update(n.id, data)
@@ -562,25 +600,19 @@ async function edit(n, isFolder, parentId = view) {
         await api.create({ ...data, parentId: dest.value })
         navigate(dest.value)
       }
-      notice(
-        n
-          ? 'Cambios guardados'
-          : isFolder
-            ? 'Carpeta creada'
-            : 'Marcador añadido',
-      )
+      notice(n ? t('saved') : isFolder ? t('created') : t('added'))
     },
   )
 }
 function move(items) {
   const dest = destination(items[0].parentId, items)
   dialog(
-    'Mover a otra carpeta',
+    t('moveFolder'),
     [
-      items.length === 1 ? nameOf(items[0]) : items.length + ' elementos',
-      field('Destino', dest),
+      items.length === 1 ? nameOf(items[0]) : itemCount(items.length),
+      field(t('destination'), dest),
     ],
-    'Mover',
+    t('move'),
     async () => {
       for (const n of items) {
         if (n.parentId !== dest.value)
@@ -588,7 +620,7 @@ function move(items) {
         selected.delete(n.id)
       }
       navigate(dest.value)
-      notice('Movimiento completado')
+      notice(t('moved'))
     },
   )
 }
@@ -612,22 +644,17 @@ function remove(items) {
   }
   items.forEach(count)
   const summary = [
-    bookmarks && (bookmarks === 1 ? '1 marcador' : bookmarks + ' marcadores'),
-    dirs && (dirs === 1 ? '1 carpeta' : dirs + ' carpetas'),
+    bookmarks && (bookmarks === 1 ? t('bookmark') : bookmarks + t('bookmarks')),
+    dirs && (dirs === 1 ? t('folder') : dirs + t('foldersCount')),
   ]
     .filter(Boolean)
-    .join(' y ')
+    .join(t('and'))
   const preview =
     items.slice(0, 3).map(nameOf).join(', ') + (items.length > 3 ? '…' : '')
   dialog(
-    '¿Eliminar ' + summary + '?',
-    [
-      element('strong', '', preview),
-      'Se eliminarán del navegador' +
-        (dirs ? ', incluido todo el contenido de las carpetas' : '') +
-        '.',
-    ],
-    'Eliminar',
+    t('confirm').replace('{count}', summary),
+    [element('strong', '', preview), t(dirs ? 'warningTree' : 'warning')],
+    t('delete'),
     async () => {
       const removed = []
       try {
@@ -637,9 +664,7 @@ function remove(items) {
             JSON.stringify(fingerprint(n)) !==
             JSON.stringify(fingerprint(fresh))
           )
-            throw Error(
-              'Los marcadores han cambiado. Cancela y revisa la selección.',
-            )
+            throw new FormError(t('changed'))
           if (folder(n)) await api.removeTree(n.id)
           else await api.remove(n.id)
           removed.unshift(fresh)
@@ -647,7 +672,7 @@ function remove(items) {
         }
       } finally {
         if (removed.length)
-          notice('Se eliminó la selección', async () => {
+          notice(t('removed'), async () => {
             for (const n of removed) await restore(n, n.parentId, n.index)
           })
       }
@@ -657,8 +682,8 @@ function remove(items) {
 }
 $('add').onclick = () =>
   menu($('add'), [
-    ['bookmark-plus', 'Añadir marcador', () => edit(null, false)],
-    ['folder-plus', 'Crear carpeta', () => edit(null, true)],
+    ['bookmark-plus', t('addBookmark'), () => edit(null, false)],
+    ['folder-plus', t('createFolder'), () => edit(null, true)],
   ])
 $('newFolder').onclick = () => edit(null, true)
 $('select').onclick = () => {
@@ -694,14 +719,9 @@ document.addEventListener('keydown', (e) => {
 })
 $('help').onclick = () =>
   dialog(
-    'Ayuda rápida',
-    [
-      'Pulsa / para buscar en todas las carpetas. Haz clic en un título para abrirlo o en los tres puntos para ver sus opciones.',
-      'En el panel lateral, despliega las carpetas con la flecha. Usa Añadir para guardar la página desde la que abriste Luma.',
-      'Recientes muestra los últimos 50 marcadores. Duplicados incluye todas las copias de cada dirección repetida. Conserva una al limpiar.',
-      'Seleccionar permite mover o borrar en grupo. Marcar todos incluye los resultados aún sin mostrar. Tras borrar, puedes deshacer durante 15 segundos mientras Luma siga abierta.',
-    ],
-    'Entendido',
+    t('help'),
+    [t('helpSearch'), t('helpFolders'), t('helpRecent'), t('helpSelect')],
+    t('ok'),
   )
 let reloadTimer
 for (const event of [
@@ -717,6 +737,4 @@ for (const event of [
     reloadTimer = setTimeout(refresh, 120)
   })
 }
-refresh().catch(() =>
-  notice('No se pudieron cargar los marcadores. Vuelve a abrir Luma.'),
-)
+refresh().catch(() => notice(t('loadError')))
