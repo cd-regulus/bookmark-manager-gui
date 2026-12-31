@@ -25,6 +25,7 @@ En la parte inferior de la barra lateral, elige **Claro**, **Oscuro** o **Sistem
 
 - **Añadir** permite guardar la página desde la que abriste Luma. Puedes cambiar el nombre, la dirección y el destino. Si abriste Luma desde las opciones, introduce la dirección manualmente.
 - **Carpetas** permite navegar por niveles. La flecha despliega las subcarpetas. Entra en una carpeta y pulsa los tres puntos junto a su nombre para renombrarla, moverla o eliminarla. El navegador protege las carpetas principales.
+- **Arrastrar y soltar** permite cambiar el orden de los marcadores en una carpeta con **Orden original**. En la cuadrícula, arrastra a la izquierda o derecha de una tarjeta. En la lista, arrastra encima o debajo de una fila. La línea indica dónde quedará el marcador. Para cambiarlo de carpeta, suéltalo en el centro de una subcarpeta o en el panel lateral. Los cambios se guardan en el navegador.
 - **Buscar** recorre toda la biblioteca por nombre o dirección. Pulsa `/` para empezar. Puedes escribir sin tildes.
 - **Recientes** muestra hasta 50 marcadores. **Duplicados** reúne todas las copias con URL idéntica. Si quieres conservar una copia, déjala sin marcar.
 - **Seleccionar** permite mover o borrar varios elementos. **Marcar todos** abarca todos los resultados, incluso los que aún no se muestran. Las operaciones sobre carpetas incluyen sus subcarpetas.

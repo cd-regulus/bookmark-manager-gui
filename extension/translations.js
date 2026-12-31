@@ -102,6 +102,11 @@ const messages = {
     light: 'Claro',
     dark: 'Oscuro',
     chooseFolder: 'Selecciona una carpeta.',
+    helpDrag:
+      'En una carpeta con Orden original, arrastra un marcador hasta la línea para cambiar su posición. Suéltalo en el centro de otra carpeta o sobre su nombre en el panel lateral para moverlo.',
+    dragError: 'No se pudo mover el marcador.',
+    reordered: 'Orden guardado',
+    dropped: 'Movido a ',
   },
   en: {
     all: 'All',
@@ -205,6 +210,11 @@ const messages = {
     light: 'Light',
     dark: 'Dark',
     chooseFolder: 'Choose a folder.',
+    helpDrag:
+      'In a folder with Original order selected, drag a bookmark to the line to reorder it. Drop it on the middle of another folder or on its name in the sidebar to move it.',
+    dragError: 'Could not move the bookmark.',
+    reordered: 'Order saved',
+    dropped: 'Moved to ',
   },
 }
 let language =

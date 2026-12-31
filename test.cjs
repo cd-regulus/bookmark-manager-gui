@@ -151,6 +151,66 @@ const path = require('node:path'),
     await btn('Cancel')
     await p.selectOption('#language', 'es')
     await wait('text=Todos')
+    const drag = async (from, to, x, y) => {
+      const bounds = await to.boundingBox()
+      await from.dragTo(to, {
+        targetPosition: { x: bounds.width * x, y: bounds.height * y },
+      })
+      await p.waitForTimeout(250)
+    }
+    const rows = p.locator('#items .row')
+    const branch = (title) =>
+      p.locator('#tree .branch').filter({ hasText: title })
+    const savedOrder = (title) =>
+      p.evaluate(async (title) => {
+        const [folder] = await chrome.bookmarks.search({ title })
+        return (await chrome.bookmarks.getChildren(folder.id)).map(
+          (n) => n.title,
+        )
+      }, title)
+    await branch('Diseño').locator('button').last().click()
+    await drag(rows.nth(0), rows.nth(1), 0.85, 0.5)
+    assert.deepEqual(await savedOrder('Diseño'), [
+      'Dribbble',
+      'Figma',
+      'Behance',
+    ])
+    await click('#list')
+    await drag(rows.nth(1), rows.nth(0), 0.5, 0.1)
+    assert.deepEqual(await savedOrder('Diseño'), [
+      'Figma',
+      'Dribbble',
+      'Behance',
+    ])
+    await drag(rows.nth(2), branch('Lectura'), 0.5, 0.5)
+    assert.deepEqual(await savedOrder('Lectura'), [
+      'Medium',
+      'GitHub',
+      'Behance',
+    ])
+    await branch('Lectura').locator('button').last().click()
+    await drag(rows.nth(2), branch('Diseño'), 0.5, 0.5)
+    assert.deepEqual(await savedOrder('Diseño'), [
+      'Figma',
+      'Dribbble',
+      'Behance',
+    ])
+    await click('#grid')
+    const nested = await p.evaluate(async () => {
+      const [parent] = await chrome.bookmarks.search({ title: 'Lectura' })
+      return chrome.bookmarks.create({
+        title: 'Subfolder',
+        parentId: parent.id,
+      })
+    })
+    await wait('.row[data-node="' + nested.id + '"]')
+    await drag(rows.nth(0), rows.nth(2), 0.5, 0.5)
+    assert.deepEqual(await savedOrder('Subfolder'), ['Medium'])
+    await rows.filter({ hasText: 'Subfolder' }).locator('.open').click()
+    await drag(rows.nth(0), branch('Lectura'), 0.5, 0.5)
+    assert.deepEqual(await savedOrder('Subfolder'), [])
+    await p.evaluate((id) => chrome.bookmarks.remove(id), nested.id)
+    await wait('#views button')
     await click('#views button:last-child')
     assert.equal(await p.locator('.row').count(), 2)
     await click('#newFolder')

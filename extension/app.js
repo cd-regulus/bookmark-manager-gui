@@ -228,6 +228,7 @@ function sidebar() {
     b.append(element('span', 'cut', nameOf(n)))
     b.title = n.path
     row.append(arrow, b)
+    bookmarkDrag.enable(row, n, true)
     tree.append(row)
     if (open) children.forEach((child) => branch(child, depth + 1))
   }
@@ -271,6 +272,7 @@ function tile(n) {
     el.style.setProperty('--tone', `hsl(${hue} 58% var(--tone-lightness))`)
     el.textContent = host.charAt(0).toUpperCase()
     const img = new Image()
+    img.draggable = false
     img.alt = ''
     img.onload = () => {
       if (!generic || pixels(img) !== generic) el.replaceChildren(img)
@@ -366,6 +368,7 @@ function rowFor(n) {
     )
     row.append(more)
   }
+  bookmarkDrag.enable(row, n)
   return row
 }
 function appendRows(start) {
@@ -382,6 +385,7 @@ function appendRows(start) {
 }
 function render() {
   if (!nodes) return
+  bookmarkDrag.finish()
   sidebar()
   const q = normalize($('query').value.trim())
   const current = nodes.get(view)
@@ -720,7 +724,13 @@ document.addEventListener('keydown', (e) => {
 $('help').onclick = () =>
   dialog(
     t('help'),
-    [t('helpSearch'), t('helpFolders'), t('helpRecent'), t('helpSelect')],
+    [
+      t('helpSearch'),
+      t('helpFolders'),
+      t('helpDrag'),
+      t('helpRecent'),
+      t('helpSelect'),
+    ],
     t('ok'),
   )
 let reloadTimer

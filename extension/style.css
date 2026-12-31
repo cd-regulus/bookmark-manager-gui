@@ -671,3 +671,50 @@ aside {
   background: #343549;
   border: 1px solid #575970;
 }
+.row[draggable='true'],
+.row[draggable='true'] .open {
+  cursor: grab;
+  user-select: none;
+}
+.row.dragging {
+  opacity: 0.38;
+}
+.row[data-drop='inside'],
+.branch[data-drop='inside'] {
+  outline: 2px solid var(--purple);
+  outline-offset: -2px;
+  background: var(--soft) !important;
+  border-radius: 10px;
+}
+.row[data-drop='before']::before,
+.row[data-drop='after']::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  height: 3px;
+  left: 0;
+  right: 0;
+  background: var(--purple);
+  border-radius: 4px;
+}
+.row[data-drop='before']::before {
+  top: 0;
+}
+.row[data-drop='after']::before {
+  bottom: 0;
+}
+.grid .row[data-drop]::before {
+  height: auto;
+  width: 4px;
+  top: 0;
+  bottom: 0;
+}
+.grid .row[data-drop='before']::before {
+  left: -4px;
+  right: auto;
+}
+.grid .row[data-drop='after']::before {
+  right: -4px;
+  left: auto;
+}
